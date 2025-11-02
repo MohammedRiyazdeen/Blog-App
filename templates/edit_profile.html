@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - Blog{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="premium-card">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <h3 class="fw-bold m-0" style="color: #0f172a;">Edit Profile</h3>
+                    <a href="{% url 'profile-page' %}" class="btn btn-sm btn-outline-secondary fw-medium">Cancel</a>
+                </div>
+                
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4 text-center">
+                        {% if profile.profile_image %}
+                            <img src="{{ profile.profile_image.url }}" alt="Current Profile" class="rounded-circle mb-3 border border-3" style="width: 100px; height: 100px; object-fit: cover; border-color: var(--border-color) !important;">
+                        {% else %}
+                            <div class="rounded-circle mb-3 d-inline-flex align-items-center justify-content-center fw-bold text-white mx-auto" style="width: 100px; height: 100px; background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); font-size: 2.5rem; border: 3px solid var(--border-color);">
+                                {{ user.username|make_list|first|upper }}
+                            </div>
+                        {% endif %}
+                        
+                        <div>
+                            <label class="form-label text-muted fw-medium small text-uppercase w-100 text-start">Profile Image</label>
+                            <input type="file" name="profile_image" class="form-control" accept="image/*">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label text-muted fw-medium small text-uppercase">Bio</label>
+                        <textarea class="form-control" name="bio" rows="4" placeholder="Tell us a little about yourself...">{{ profile.bio|default:"" }}</textarea>
+                        <div class="form-text small">Maximum 500 characters.</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

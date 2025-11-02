@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - Blog{% endblock %}
+
+{% block extra_head %}
+
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-2 mb-5">
+    <div class="col-lg-8 col-md-10">
+
+        <div id="profileContent">
+
+            <div class="premium-card p-4 mb-4">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+                    <div class="d-flex align-items-center gap-4">
+                        <div class="avatar-wrapper">
+                            {% if profile.profile_image %}
+                                <img src="{{ profile.profile_image.url }}" alt="Avatar" class="avatar-circle">
+                            {% else %}
+                                <div class="avatar-placeholder">{{ user.username|make_list|first|upper }}</div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h3 class="fw-bold mb-1" style="color:#0f172a;">{{ user.username }}</h3>
+                            <p class="text-muted mb-0" style="font-size:0.9rem;max-width:380px;">
+                                {{ profile.bio|default:"No bio yet — click Edit Profile to add one." }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="{% url 'edit-profile-page' %}" class="btn btn-sm btn-light fw-medium text-muted px-3 border">edit</a>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-5" style="border-top:1px solid var(--border-color);padding-top:1rem;">
+                    <div class="stat-box">
+                        <div class="val">{{ total_posts }}</div>
+                        <div class="lbl">Posts</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="val d-flex justify-content-center">
+                            <a href="{% url 'create-page' %}" class="btn btn-light text-primary rounded-circle shadow-sm d-flex align-items-center justify-content-center p-0" title="New Post" style="width: 28px; height: 28px; font-size: 1.3rem; line-height: 1; border: 1px solid var(--border-color);">&plus;</a>
+                        </div>
+                        <div class="lbl">New post</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-bold mb-0" style="color:#0f172a;">My Posts</h5>
+            </div>
+
+            <div class="premium-card">
+                <div class="card-body px-4 py-2">
+                    {% for post in posts %}
+                        <div class="post-row position-relative">
+                            <a href="{% url 'post-detail-page' post.id %}" class="text-decoration-none d-block pe-5">
+                                <div class="d-flex align-items-start justify-content-between gap-3">
+                                    <div class="flex-grow-1">
+                                        <span class="post-row-title">{{ post.title }}</span>
+                                        <p class="text-muted mb-2" style="font-size:0.83rem;line-height:1.5;">{{ post.content|truncatechars:120 }}</p>
+                                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                                            <span class="text-muted" style="font-size:0.78rem;">{{ post.created_at|date:"M d, Y" }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                            <button type="button" class="btn btn-link text-danger p-0 position-absolute text-decoration-none" style="top: 1rem; right: 0; font-size: 0.85rem;" data-bs-toggle="modal" data-bs-target="#deleteProfilePostModal{{ post.id }}">delete</button>
+                            
+                        </div>
+                    {% empty %}
+                        <div class="text-center py-5">
+                            <p class="text-muted mb-3">You haven't written any posts yet.</p>
+                            <a href="{% url 'create-page' %}" class="btn btn-primary px-4 fw-medium">Write your first post</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Modals must be outside relative containers -->
+{% for post in posts %}
+<div class="modal fade" id="deleteProfilePostModal{{ post.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius: 12px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" style="color: #0f172a;">Delete Post</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-muted">
+                Are you sure you want to delete this post? This action cannot be undone.
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light fw-medium" data-bs-dismiss="modal">Cancel</button>
+                <form action="{% url 'delete-post-page' post.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger fw-bold px-4">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}
